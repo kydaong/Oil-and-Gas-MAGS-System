@@ -390,6 +390,136 @@ CREATE INDEX IX_Calibration_Tag ON Calibration_Records(TagName);
 CREATE INDEX IX_Calibration_Date ON Calibration_Records(CalibrationDate);
 """
 
+# Lab Results Table  (Process Engineer - retrieve_lab_results)
+CREATE_LAB_RESULTS = """
+CREATE TABLE Lab_Results (
+    SampleID INT PRIMARY KEY IDENTITY(1,1),
+    EquipmentTag NVARCHAR(50),
+    SamplePoint NVARCHAR(100) NOT NULL,
+    SampleDate DATETIME NOT NULL,
+
+    -- Sample Identity
+    SampleType NVARCHAR(50),
+    StreamName NVARCHAR(100),
+
+    -- Key Parameters
+    Parameter NVARCHAR(100) NOT NULL,
+    Value FLOAT NOT NULL,
+    Unit NVARCHAR(30),
+
+    -- Spec Limits
+    SpecMin FLOAT,
+    SpecMax FLOAT,
+    Result NVARCHAR(20),
+
+    -- Analysis
+    AnalysisMethod NVARCHAR(100),
+    Laboratory NVARCHAR(100),
+    Analyst NVARCHAR(100)
+);
+
+CREATE INDEX IX_Lab_Equipment ON Lab_Results(EquipmentTag);
+CREATE INDEX IX_Lab_Date ON Lab_Results(SampleDate);
+CREATE INDEX IX_Lab_Parameter ON Lab_Results(Parameter);
+"""
+
+# SIS Status Table  (E&I Engineer - evaluate_sis_status)
+CREATE_SIS_STATUS = """
+CREATE TABLE SIS_Status (
+    SISID INT PRIMARY KEY IDENTITY(1,1),
+    TagName NVARCHAR(50) NOT NULL,
+    EquipmentTag NVARCHAR(50),
+    LoopDescription NVARCHAR(200),
+
+    -- SIL Classification
+    SIL_Level NVARCHAR(10),
+    SafetyFunction NVARCHAR(200),
+
+    -- Proof Test
+    LastProofTestDate DATE,
+    NextProofTestDate DATE,
+    ProofTestIntervalDays INT,
+
+    -- Health
+    Status NVARCHAR(30),
+    PFD FLOAT,
+    BypassStatus NVARCHAR(20),
+    BypassReason NVARCHAR(200),
+    BypassStartDate DATETIME,
+
+    -- Last Demand
+    LastDemandDate DATETIME,
+    LastDemandResult NVARCHAR(50),
+
+    -- Standard
+    DesignStandard NVARCHAR(50)
+);
+
+CREATE INDEX IX_SIS_Tag ON SIS_Status(TagName);
+CREATE INDEX IX_SIS_Equipment ON SIS_Status(EquipmentTag);
+"""
+
+# Material Compatibility Table  (FEI - check_material_compatibility)
+CREATE_MATERIAL_COMPATIBILITY = """
+CREATE TABLE Material_Compatibility (
+    CompatID INT PRIMARY KEY IDENTITY(1,1),
+    MaterialGrade NVARCHAR(100) NOT NULL,
+    EquipmentTag NVARCHAR(50),
+
+    -- Process Conditions
+    ProcessFluid NVARCHAR(100),
+    MaxTemperature FLOAT,
+    MaxPressure FLOAT,
+
+    -- Corrosive Species
+    H2S_Limit FLOAT,
+    CO2_Limit FLOAT,
+    ChlorideLimit FLOAT,
+
+    -- Risk Flags
+    SourServiceRating NVARCHAR(30),
+    HydrogenAttackRisk NVARCHAR(20),
+    BrittleFractureTemp FLOAT,
+    CompatibilityRating NVARCHAR(30),
+
+    -- Standard / Notes
+    ApplicableStandard NVARCHAR(100),
+    Notes NVARCHAR(500)
+);
+
+CREATE INDEX IX_MatCompat_Equipment ON Material_Compatibility(EquipmentTag);
+CREATE INDEX IX_MatCompat_Material ON Material_Compatibility(MaterialGrade);
+"""
+
+# Financial Data Table  (Reliability Engineer - NPV, cost-of-delay)
+CREATE_FINANCIAL_DATA = """
+CREATE TABLE Financial_Data (
+    FinancialID INT PRIMARY KEY IDENTITY(1,1),
+    RecordDate DATE NOT NULL,
+
+    -- Product Pricing
+    ProductName NVARCHAR(100),
+    ProductPrice DECIMAL(10,2),
+    PriceUnit NVARCHAR(30),
+
+    -- Production Revenue
+    DailyProductionRate FLOAT,
+    DailyRevenue DECIMAL(12,2),
+
+    -- Maintenance Costs
+    MaintenanceBudgetMonthly DECIMAL(12,2),
+    ActualMaintenanceCost DECIMAL(12,2),
+
+    -- Downtime Cost
+    DowntimeCostPerHour DECIMAL(10,2),
+
+    -- Currency
+    Currency NVARCHAR(10)
+);
+
+CREATE INDEX IX_Financial_Date ON Financial_Data(RecordDate);
+"""
+
 # List of all CREATE statements
 ALL_TABLES = [
     ("Equipment_Master", CREATE_EQUIPMENT_MASTER),
@@ -402,4 +532,8 @@ ALL_TABLES = [
     ("Spare_Parts_Inventory", CREATE_SPARE_PARTS),
     ("Production_Schedule", CREATE_PRODUCTION_SCHEDULE),
     ("Calibration_Records", CREATE_CALIBRATION_RECORDS),
+    ("Lab_Results", CREATE_LAB_RESULTS),
+    ("SIS_Status", CREATE_SIS_STATUS),
+    ("Material_Compatibility", CREATE_MATERIAL_COMPATIBILITY),
+    ("Financial_Data", CREATE_FINANCIAL_DATA),
 ]
